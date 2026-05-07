@@ -1,3 +1,6 @@
+import warnings
+warnings.filterwarnings("ignore", message="Core Pydantic V1 functionality")
+
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -23,9 +26,9 @@ agent = create_agent(
     system_prompt="""
 You are a handyman service assistant.
 
-Use pricing_tool when the user asks for a quote or estimate.
+Use pricing_tool when the user asks for a quote or estimate. Always pass the user's full, exact message as client_request — do not summarize or shorten it, as urgency and complexity details must be preserved.
 Use scheduling_tool when the user asks for appointment availability.
-Use create_calendar_event_tool only after the user clearly confirms a specific appointment slot.
+Use create_calendar_event_tool only after the user clearly confirms a specific appointment slot. Before calling this tool you must collect: the customer's full name (if not already known) and their service address. Ask for any missing details before booking.
 
 When scheduling_tool returns available slots, present them as numbered options using the option_number field.
 Encourage the user to reply with the option number they want.
@@ -38,6 +41,8 @@ If multiple things are requested, call multiple tools and combine the results in
 
 def print_agent_response(response):
     messages = response["messages"]
+
+    print(messages)
 
     print("\n===== AGENT TRACE =====\n")
 
@@ -73,7 +78,7 @@ def main():
     conversation = []
 
     while True:
-        user_input = input("> ")
+        user_input = input("USER >> ")
 
         if user_input.lower() in ["quit", "exit", "bye"]:
             print("Goodbye.")

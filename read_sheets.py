@@ -2,8 +2,8 @@ from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
 
 SHEETS_SCOPES = ["https://www.googleapis.com/auth/spreadsheets.readonly"]
-SPREADSHEET_ID = "1wrItgWsgLmed3PlkaE8nuHEGBdgN20rXJAvDEvWWo1E"
-RANGE_NAME = "PricingSheet!A1:G10"
+SPREADSHEET_ID = "1_r7PVJgcNIXojw0B0lDAbiRJwya0q44KAOxryqm7LFU"
+RANGE_NAME = "'Pricing Sheet'!A1:G10"
 
 def main():
 
@@ -15,6 +15,9 @@ def main():
     service = build("sheets", "v4", credentials=creds)
 
     sheet = service.spreadsheets()
+
+    meta = sheet.get(spreadsheetId=SPREADSHEET_ID, fields="sheets.properties.title").execute()
+    print("Available sheets:", [s["properties"]["title"] for s in meta["sheets"]])
 
     result = sheet.values().get(
             spreadsheetId=SPREADSHEET_ID,

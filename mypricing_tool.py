@@ -72,9 +72,20 @@ Pricing data from Google Sheets:
 Instructions:
 - Use only the pricing data provided.
 - Pick the best matching service from the pricing records.
-- Infer urgency and complexity from the customer's wording if possible.
+- Determine urgency from the customer's exact wording using these rules:
+    urgency=emergency if they use words like: emergency, immediately, right now, broken and flooding, no heat, danger
+    urgency=urgent    if they use words like: urgent, ASAP, today, soon, as soon as possible, need it done fast
+    urgency=normal    if none of the above apply
 - urgency must be one of: normal, urgent, emergency
 - complexity must be one of: simple, standard, complex
+- Calculate estimated_price using this exact formula:
+    urgency=normal    → urgency_multiplier = 1.0
+    urgency=urgent    → urgency_multiplier = the record's urgent_multiplier
+    urgency=emergency → urgency_multiplier = the record's emergency_multiplier
+    complexity=simple   → complexity_multiplier = the record's simple_multiplier
+    complexity=standard → complexity_multiplier = the record's standard_multiplier
+    complexity=complex  → complexity_multiplier = the record's complex_multiplier
+    estimated_price = base_price × urgency_multiplier × complexity_multiplier
 - estimated_price must be the final numeric price as a string with no dollar sign
 - Show your reasoning briefly and clearly.
 - If the request is ambiguous, choose the most reasonable option and say what assumption you made.

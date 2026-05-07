@@ -57,10 +57,18 @@ def parse_next_weekday(requested_day: str):
     }
 
     requested_day = requested_day.strip().lower()
+
+    today = datetime.now()
+
+    if requested_day in ("today", "asap", "now", "immediately"):
+        return today.date()
+
+    if requested_day == "tomorrow":
+        return (today + timedelta(days=1)).date()
+
     if requested_day not in weekdays:
         raise ValueError(f"Unsupported day: {requested_day}")
 
-    today = datetime.now()
     target = weekdays[requested_day]
     days_ahead = (target - today.weekday()) % 7
 
@@ -74,7 +82,9 @@ def parse_next_weekday(requested_day: str):
 def get_time_window_bounds(time_window: str):
     time_window = time_window.strip().lower()
 
-    if time_window == "morning":
+    if time_window in ("asap", "now", "immediately", "earliest", "any"):
+        return time(9, 0), time(20, 0)
+    elif time_window == "morning":
         return time(9, 0), time(12, 0)
     elif time_window == "afternoon":
         return time(12, 0), time(17, 0)
@@ -101,10 +111,11 @@ def get_busy_periods(calendar_service, start_dt: datetime, end_dt: datetime, cal
 
     busy_ranges = result["calendars"][calendar_id]["busy"]
 
+    local_tz = start_dt.tzinfo
     busy = []
     for block in busy_ranges:
-        busy_start = datetime.fromisoformat(block["start"].replace("Z", "+00:00")).replace(tzinfo=None)
-        busy_end = datetime.fromisoformat(block["end"].replace("Z", "+00:00")).replace(tzinfo=None)
+        busy_start = datetime.fromisoformat(block["start"].replace("Z", "+00:00")).astimezone(local_tz)
+        busy_end = datetime.fromisoformat(block["end"].replace("Z", "+00:00")).astimezone(local_tz)
         busy.append((busy_start, busy_end))
 
     return busy
@@ -224,10 +235,3 @@ def scheduling_tool(
         return json.dumps(error_result, indent=2)
     
 
-result = scheduling_tool.invoke({
-    "requested_day": "Friday",
-    "time_window": "morning",
-    "duration_minutes": 60
-})
-
-#print(result)

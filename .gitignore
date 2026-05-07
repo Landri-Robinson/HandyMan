@@ -1,0 +1,16 @@
+# Sensitive credentials - never commit these
+.env
+credentials.json
+service_account.json
+token.pickle
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# Editor / OS
+.claude/
+docs/~$*
+*.tmp

@@ -1,11 +1,11 @@
-import google.generativeai as genai
+import google.genai as genai
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
-genai.configure(api_key=os.environ["GEMINI_API_KEY"])
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
-for model in genai.list_models():
-    if "generateContent" in model.supported_generation_methods:
+for model in client.models.list():
+    if "generateContent" in (model.supported_actions or []):
         print(model.name)
